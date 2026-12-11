@@ -1,0 +1,32 @@
+<%- include('header') %>
+<body>
+    <h1><%= title %></h1>
+    <% if(message){ %>
+    <p><%= message %></p>
+    <% } else { %>
+      <span>there is no message found</span>
+    <% } %>
+
+    <%# let fruits = ["apple","mango","grapes"] %>
+
+    <ul>
+        <% items.forEach(fruit=>{ %>
+            <li><%= fruit _%> </li>
+        <% }) %>
+    </ul>
+
+    <div class="row">
+        <div class="col-6 color-custom">
+            <table border="1" width="500px" class="table">
+        <% users.forEach((user)=>{ %>
+        <tr>
+            <td><%= user.name %></td>
+            <td><%= user.age %></td>
+            <td><%= user.city %></td>
+        </tr>
+        <% }) %>
+    </table>
+        </div>
+    </div>
+</body>
+</html>

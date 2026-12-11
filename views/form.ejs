@@ -1,0 +1,31 @@
+<%- include('header') %>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col bg-warning-subtle mb-5">
+                EJS Template
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <form action="/submit" method="post">
+                    Enter Name: <input type="text" name="myname">
+                    <input type="submit" value="save">
+                </form>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col bg-info-subtle">
+                Made By Dinesh
+            </div>
+        </div>
+        <% if(message) { %>
+        <div class="row">
+            <div class="col bg-success">
+                <%= message %>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</body>
+</html>

@@ -1,75 +1,86 @@
 const express = require("express");
 const app = express();
 
-app.set("view engine","ejs");
+//req.params -returns route params
+//req.query - returns query params
+//req.body - for passing json or form data
+//req.cokkies 
 
-//this chapter tells us about response methods
+app.use(express.json());//to tell that we will use json in request
+app.use(express.urlencoded({extended:false}))//to tell express that we can send form data to api 
+
 app.get("/",(req,res)=>{
-    res.send({
-        name:"dinesh",
-        age:35
-    });
-})
-
-app.get("/array",(req,res)=>{
-    res.send(["apple","grapes"]);
-})
-
-app.get("/jsondata",(req,res)=>{
-    const data = [{name:"name 1",age:20},{name:"name 2",age:30}]
-    res.json(data);
+    res.send("welcome home");
 })
 
 
-app.get("/user",(req,res)=>{
-    res.send("<h1>welcome user page</h1>");
+app.post("/new-post",(req,res)=>{
+    res.send(req.body);
 })
 
-app.get("/about",(req,res)=>{
-    res.redirect("/user");
+app.get("/hostname",(req,res)=>{
+    res.send(req.hostname);
 })
 
-app.get("/reqirect-with-code",(req,res)=>{
-    res.redirect(302,"/user");
+app.get("/ip-address",(req,res)=>{
+    res.send(req.ip);
+    //res.send(req.ips); in case we are using multiple servers with load balancer
 })
 
-app.get("/renderuser",(req,res)=>{
-    res.render("user");
+app.get("/method",(req,res)=>{
+    res.send(req.method);
 })
 
-app.get("/download-file",(req,res)=>{
-    res.download("./files/sample.pdf","newfile.pdf")
+app.get("/request/check-url",(req,res)=>{
+    res.send(req.originalUrl);
 })
 
-app.get("/send-file",(req,res)=>{
-    res.sendFile(__dirname +  "/files/sample.pdf")
+app.get("/request/path",(req,res)=>{
+    res.send(req.path);
 })
 
-app.get("/end",(req,res)=>{
-    res.write("response will end after this");
-    res.end();
+app.get("/request/check-protocol",(req,res)=>{
+    res.send(req.secure);
 })
 
-app.get("/send-status",(req,res)=>{
-    res.sendStatus(201);//"created","Ok" for 200, "not found" for 404 etc
+app.get("/request/route",(req,res)=>{
+    res.send(req.route);
 })
 
-app.get("/status",(req,res)=>{
-    res.status(200).send("Ok");
+app.get("/request/check-accept",(req,res)=>{
+    if(req.accepts("html")){
+        res.send("<h1>hello</h1>")
+    }
+    else if(req.accepts("json")){
+        res.json({
+            name:"dinesh",
+            age:40
+        })
+    }else if(req.accepts("xml")){
+        res.send("<message>welcome to xml data</message>")
+    }
+    else{
+        res.send("Content Type Not Supported");
+    }
 })
 
-app.get("/check-headers",(req,res)=>{
-    console.log(res.headersSent);
-    res.send("Ok");
-    console.log(res.headersSent);
+//to check in which format data is sent by post request
+app.post("/request/data-format",(req,res)=>{
+   if(req.is("application/json")){
+    res.send("you sent valid json data");
+   }else if(req.is("text/html")){
+    res.send("you sent valid html data");
+   }else{
+    res.status(400).send("not a valid format");
+   }
 })
 
-app.get("/set-headers",(req,res)=>{
-    res.set("custom-hdr","custom-heades-set-by-me")
-    res.send("Ok");
-    
-})
 
+app.get("/request/see-headers",(req,res)=>{
+    //res.send(req.headers);//will give all headers like host etc
+    res.send(req.headers.host);//to see a particular header key in this case host
+    //res.send(req.get("host"));//to see a particular header key in this case host
+})
 
 app.listen(3000,()=>{
     console.log("application started at port 3000");

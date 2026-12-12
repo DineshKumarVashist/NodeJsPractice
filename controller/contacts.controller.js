@@ -2,8 +2,25 @@ import contactModel from "../models/contact.model.js";
 import mongoose from "mongoose";
 
 export const getContacts = async (req, res) => {
-    const contacts = await contactModel.find();
-    res.render("home", { contacts, counter: 1, hasPrevPage: false, hasNextPage: false, prevPage: 1, nextPage: 1, totalPages: 1, currentPage: 1 });
+    const { page = 1, limit = 1 } = req.query;
+    const option = {
+        page: parseInt(page),
+        limit: parseInt(limit)
+    }
+    const result = await contactModel.paginate({}, option);
+     res.render('home', { 
+        totalDocs: result.totalDocs,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        currentPage: result.page,
+        counter: result.pagingCounter,
+        hasPrevPage: result.hasPrevPage,
+        hasNextPage: result.hasNextPage,
+        prevPage: result.prevPage,
+        nextPage: result.nextPage,
+        contacts: result.docs
+     }) 
+    //res.render("home", { contacts, counter: 1, hasPrevPage: false, hasNextPage: false, prevPage: 1, nextPage: 1, totalPages: 1, currentPage: 1 });
 }
 
 export const getContact = async (req, res) => {
@@ -26,7 +43,7 @@ export const addContactPage = (req, res) => {
 
 export const addContact = async (req, res) => {
     try {
-        await Contact.create(req.body)
+        await contactModel.create(req.body)
         res.redirect("/")
     } catch (error) {
         res.render('500', { message: error })

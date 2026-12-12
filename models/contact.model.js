@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import paginate from 'mongoose-paginate-v2';
 
 const contact_schema = mongoose.Schema({
     first_name: {
@@ -18,6 +19,7 @@ const contact_schema = mongoose.Schema({
     }
 });
 
+contact_schema.plugin(paginate);
 const contactModel = mongoose.model("contact",contact_schema);
 
 export default contactModel;

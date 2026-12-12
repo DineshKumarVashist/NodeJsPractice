@@ -16,6 +16,20 @@ connectDB();
 
 app.use("/",contactsRouter);
 
+//this middleware is a default fallback if no routes matches 
+app.use((req,res)=>{
+    res.send("<h1>Error 404: Page Not Found</h1>");
+})
+
+//if there is any other dynamic non catched error in code 
+// then this application level error handler gets executed
+
+app.use((err,req,res,next)=>{
+    console.log(err.static);//for developer logging
+    res.status(500).send("Something Broke!");
+    //next();
+})
+
 
 app.listen(process.env.PORT,()=>{
     console.log("application started at port 3000");

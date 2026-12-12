@@ -5,6 +5,7 @@ import contactModel from "./models/contact.model.js";
 import contactsRouter from "./routes/contacts.routes.js";
 import {connectDB} from "./config/db.js";
 import session from "express-session";
+import bcrypt from "bcrypt";
 
 
 

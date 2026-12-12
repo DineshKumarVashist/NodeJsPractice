@@ -16,6 +16,7 @@ export const getContacts = async (req, res) => {
         limit: parseInt(limit)
     }
     const result = await contactModel.paginate({}, option);
+    const session = req.session.username;
      res.render('home', { 
         totalDocs: result.totalDocs,
         limit: result.limit,
@@ -26,7 +27,8 @@ export const getContacts = async (req, res) => {
         hasNextPage: result.hasNextPage,
         prevPage: result.prevPage,
         nextPage: result.nextPage,
-        contacts: result.docs
+        contacts: result.docs,
+        session
      }) 
     //res.render("home", { contacts, counter: 1, hasPrevPage: false, hasNextPage: false, prevPage: 1, nextPage: 1, totalPages: 1, currentPage: 1 });
 }
@@ -38,7 +40,8 @@ export const getContact = async (req, res) => {
     try {
         const contact = await contactModel.findById(req.params.id);
         if (!contact) return res.render('404', { message: "Contact not found." })
-        res.render('show-contact', { contact })
+        const session = req.session.username;
+        res.render('show-contact', { contact ,session})
     }
     catch {
         res.render('500', { message: error })
@@ -46,7 +49,8 @@ export const getContact = async (req, res) => {
 }
 
 export const addContactPage = (req, res) => {
-    res.render('new-contact');
+    const session = req.session.username;
+    res.render('new-contact',{session});
 }
 
 export const addContact = async (req,res) => {
@@ -67,7 +71,8 @@ export const updateContactPage = async (req, res) => {
     try {
         const contact = await contactModel.findById(req.params.id);
         if (!contact) return res.render('404', { message: "Contact not found." })
-        res.render('update-contact', { contact })
+        const session = req.session.username;
+        res.render('update-contact', { contact ,MediaSession})
     }
     catch {
         res.render('500', { message: error })

@@ -4,6 +4,8 @@ import mongoose  from "mongoose";
 import contactModel from "./models/contact.model.js";
 import contactsRouter from "./routes/contacts.routes.js";
 import {connectDB} from "./config/db.js";
+import session from "express-session";
+
 
 
 app.set("view engine","ejs");
@@ -11,10 +13,27 @@ app.use(express.urlencoded({"extended":false}))
 app.use(express.static("public"));
 //app.set("views","./my-views"); if we want to use any other folder for views templates (.ejs files)
 
+app.use(session({
+    secret:"mysecretkey",
+    resave:false,
+    saveUninitialized:false,
+    cookie:{maxAge:20000}
+}));
+
 
 connectDB();
 
 app.use("/",contactsRouter);
+
+app.get("/set-session",(req,res)=>{
+    req.session.username = "Dinesh";
+    res.redirect("/");
+});
+
+app.get("/delete-session",(req,res)=>{
+    req.session.destroy();
+    res.redirect("/");
+});
 
 //this middleware is a default fallback if no routes matches 
 app.use((req,res)=>{

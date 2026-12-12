@@ -20,5 +20,9 @@
         <a class="navbar-brand text-uppercase" href="/">            
             <strong>Contact</strong> App
         </a>
+        <% 
+          let loggedInUser = session ? "Logged In User: "+ session : "User Is Logged Out" 
+        %>
+        <strong><%= loggedInUser %></strong>
       </div>
     </nav>

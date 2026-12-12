@@ -1,44 +1,57 @@
 import express from "express";
 const app = express();
+import mongoose  from "mongoose";
+import contactModel from "./models/contact.model.js";
+
 
 app.set("view engine","ejs");
 app.use(express.urlencoded({"extended":false}))
-app.use(express.static("./public"));
+app.use(express.static("public"));
 //app.set("views","./my-views"); if we want to use any other folder for views templates (.ejs files)
 
 
-app.get("/",(req,res)=>{
-    res.send("home page");
-    
+mongoose.connect("mongodb://127.0.0.1:27017/contacts-crud").then(()=>{
+    console.log("database connected");
 })
 
-app.get("/about",(req,res)=>{
-    let items = ["apple","mango","grapes"];
-    let users = [{name:"dinesh",age:30,city :"delhi"},
-        {name:"deepak",age:40,city :"sonepat"},
-        {name:"akhil",age:31,city :"mumbai"}
-    ]
-    res.render("about",{title:"About Page From EJS",message:null,items,users});
+app.get("/",async (req,res)=>{
+    const contacts = await contactModel.find();
+    console.log(contacts.length)
+    res.render("home", { contacts, counter: 1, hasPrevPage: false, hasNextPage: false, prevPage: 1, nextPage: 1, totalPages: 1, currentPage: 1 });    
 })
 
-app.get("/form",(req,res)=>{
-    res.render("form",{message:null,title:"user form"});
+app.get("/show-contact/:id",async (req,res)=>{
+    const contact = await contactModel.findById(req.params.id);
+    res.render('show-contact', { contact })
 })
 
-app.post("/submit",(req,res)=>{
-    console.log(req.body);
-    const name = req.body.myname;
-    //res.send(`you have submitted the name as ${name}`);
-    const msg = `you have submitted the name as ${name}`
-    res.render("form",{message: msg,title:"user form"});
+app.get("/add-contact",(req,res)=>{
+    res.render('new-contact');
 })
 
-app.get("/submit",(req,res)=>{
-    const name = req.query.myname;
-    res.send(`you have submitted the name as ${name}`);
+app.post("/add-contact",async (req,res)=>{
+    await contactModel.create(req.body);
+    res.redirect('/');
+})
+
+app.get("/update-contact/:id",async (req,res)=>{
+    const contact = await contactModel.findById(req.params.id);
+    res.render('update-contact', { contact }) 
+})
+
+app.post("/update-contact/:id",async (req,res)=>{
+    await contactModel.findByIdAndUpdate(req.params.id,req.body);
+    res.redirect('/');
+})
+
+app.get("/delete-contact/:id",async (req,res)=>{
+    const contact = await contactModel.findByIdAndDelete(req.params.id);
+    res.redirect('/');
 })
 
 
 app.listen(3000,()=>{
     console.log("application started at port 3000");
 })
+
+

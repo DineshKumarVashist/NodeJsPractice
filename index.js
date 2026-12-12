@@ -16,7 +16,6 @@ mongoose.connect("mongodb://127.0.0.1:27017/contacts-crud").then(()=>{
 
 app.get("/",async (req,res)=>{
     const contacts = await contactModel.find();
-    console.log(contacts.length)
     res.render("home", { contacts, counter: 1, hasPrevPage: false, hasNextPage: false, prevPage: 1, nextPage: 1, totalPages: 1, currentPage: 1 });    
 })
 

@@ -1,5 +1,13 @@
 import contactModel from "../models/contact.model.js";
 import mongoose from "mongoose";
+import {body,validationResult} from "express-validator";
+
+
+export const validationRegistration = [
+    body('first_name').notEmpty().withMessage("User Name is Required")
+    .trim().isLength({min:5}).withMessage("User Name Must Have 5 Characters"),
+    body('email').isEmail().withMessage("Not a Valid Email")
+];
 
 export const getContacts = async (req, res) => {
     const { page = 1, limit = 1 } = req.query;
@@ -41,8 +49,10 @@ export const addContactPage = (req, res) => {
     res.render('new-contact');
 }
 
-export const addContact = async (req, res) => {
+export const addContact = async (req,res) => {
     try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) return res.status(400).render('new-contact', { errors: errors.array() });
         await contactModel.create(req.body)
         res.redirect("/")
     } catch (error) {

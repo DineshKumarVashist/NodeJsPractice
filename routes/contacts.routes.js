@@ -2,7 +2,7 @@ import {Router} from 'express';
 import contactModel from '../models/contact.model.js';
 const router = Router();
 
-import {getContacts,getContact,addContactPage,addContact,updateContactPage,updateContact,deleteContact } from "../controller/contacts.controller.js"
+import {getContacts,getContact,addContactPage,addContact,validationRegistration,updateContactPage,updateContact,deleteContact } from "../controller/contacts.controller.js"
 
 router.get("/",getContacts)
 
@@ -10,7 +10,7 @@ router.get("/show-contact/:id",getContact)
 
 router.get("/add-contact",addContactPage)
 
-router.post("/add-contact",addContact)
+router.post("/add-contact", validationRegistration, addContact)
 
 router.get("/update-contact/:id",updateContactPage)
 

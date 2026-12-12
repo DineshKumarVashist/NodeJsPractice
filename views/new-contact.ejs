@@ -47,6 +47,15 @@
                         <textarea name="address" id="address" rows="3" class="form-control"></textarea>
                       </div>
                     </div>
+                    <% if (typeof errors !== 'undefined' && errors.length) { %>
+                      <div class="alert alert-danger" role="alert">
+                        <ul class="mb-0">
+                          <% errors.forEach(error => { %>
+                            <li><%= error.msg %></li>
+                          <% }) %>
+                        </ul>
+                      </div>
+                    <% } %>
                     <hr>
                     <div class="form-group row mb-0">
                       <div class="col-md-9 offset-md-3">

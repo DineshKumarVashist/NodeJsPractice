@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 ﻿# Contacts CRUD Application
+=======
+# Contacts CRUD Application
+>>>>>>> 2788c6f1e102a6fd701e5e36796fc975575a3413
 
 A server-rendered contacts management application built with Node.js, Express, EJS, and MongoDB.
 

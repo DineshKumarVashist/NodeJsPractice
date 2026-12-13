@@ -1,29 +1,15 @@
 import express from "express";
 const app = express();
 import {connectDB} from "./config/db.js";
-import csrfToken from "csurf";
-import cookieParser from "cookie-parser";
+import studentRouter from "./routes/student.routes.js"
 
-app.set("view engine","ejs");
 app.use(express.urlencoded({"extended":false}))
-app.use(express.static("public"));
-//app.set("views","./my-views"); if we want to use any other folder for views templates (.ejs files)
-
-app.use(cookieParser());
-const csrfProtection = csrfToken({cookie:true});
-
-
+app.use(express.json());
 
 connectDB();
 
-app.get("/login",csrfProtection,(req,res)=>{
-    const csrfToken = req.csrfToken();
-    res.render("login",{csrfToken,error:null});
-});
 
-app.post("/login",csrfProtection,(req,res)=>{
-    res.send("Sucess");
-}); 
+app.use("/api/student",studentRouter);
 
 //this middleware is a default fallback if no routes matches 
 app.use((req,res)=>{

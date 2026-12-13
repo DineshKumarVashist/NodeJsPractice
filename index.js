@@ -2,15 +2,23 @@ import express from "express";
 const app = express();
 import {connectDB} from "./config/db.js";
 import studentRouter from "./routes/student.routes.js"
+import contactsRouter from "./routes/contacts.routes.js"
+import cors  from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 app.use(express.urlencoded({"extended":false}))
 app.use(express.json());
+app.use(cors());
+app.use(express.urlencoded({ extended: false }))
 
 connectDB();
 
-/*app.use('/uploads', express.static(path.join(__dirname,'uploads')))*/
+app.use('/uploads', express.static(path.join(__dirname,'uploads')))
 app.use("/api/student",studentRouter);
-
+app.use("/api/user",contactsRouter);
 //this middleware is a default fallback if no routes matches 
 app.use((req,res)=>{
     res.send("<h1>Error 404: Page Not Found</h1>");

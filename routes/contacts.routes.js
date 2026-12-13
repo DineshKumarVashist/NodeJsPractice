@@ -1,37 +1,51 @@
-import {Router} from 'express';
-import contactModel from '../models/contact.model.js';
-const router = Router();
+import express from 'express'
+import User from '../models/contacts.model.js'
+import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
+import dotenv from 'dotenv'
 
-import {getContacts,getContact,addContactPage,addContact,validationRegistration,updateContactPage,updateContact,deleteContact, loginPage, login, registerPage, register } from "../controller/contacts.controller.js"
+const router = express.Router()
+dotenv.config()
 
-let checkLogin = (req,res,next) => {
-  if(req.session.user){
-    next()
-  }else{
-    res.redirect('login')
+router.post('/register', async(req,res) => {
+  try{
+    const { username, email, password} = req.body
+    const existingUser = await User.findOne({ $or: [{username},{email}]})
+    if(existingUser) return res.status(400).json({ message: 'Username or email already exists.'})
+
+    const hasedPassword = await bcrypt.hash(password, 10)
+    const user = new User({username, email, password: hasedPassword})
+    const savedUser = await user.save()
+    
+    res.json(savedUser)
+
+  }catch(err){
+    res.status(500).json({message: err.message})
   }
-}
+})
 
-router.get("/",checkLogin,getContacts)
+router.post('/login', async(req,res) => {
+  try{
+    const { username, password} = req.body
+    const user = await User.findOne({username})
+    if(!user) return res.status(404).json({message: 'User not found'})
+    
+    const isMatch = await bcrypt.compare(password, user.password) 
+    if(!isMatch) return res.status(400).json({message: 'Invalid Credentials'})
 
-router.get("/show-contact/:id",getContact)
+    const token = jwt.sign(
+      { userId: user._id, username: user.username },
+      process.env.JWT_SECRET,
+      { expiresIn: '1h' }
+    )
+    res.json({token})
+  }catch(err){
+    res.status(500).json({message: err.message})
+  }
+})
 
-router.get("/add-contact",addContactPage)
+router.post('/logout', async(req,res) => {
+  res.json({message: 'Logged out successfully.'})
+})
 
-router.post("/add-contact", validationRegistration, addContact)
-
-router.get("/update-contact/:id",updateContactPage)
-
-router.post("/update-contact/:id",updateContact)
-
-router.get("/delete-contact/:id",deleteContact)
-
-router.get("/login",loginPage)
-
-router.post("/login",login)
-
-router.get("/register",registerPage)
-
-router.post("/register",register)
-
-export default router;
+export default router

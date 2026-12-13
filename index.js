@@ -8,7 +8,7 @@ app.use(express.json());
 
 connectDB();
 
-
+/*app.use('/uploads', express.static(path.join(__dirname,'uploads')))*/
 app.use("/api/student",studentRouter);
 
 //this middleware is a default fallback if no routes matches 

@@ -1,40 +1,29 @@
 import express from "express";
 const app = express();
-import mongoose  from "mongoose";
-import contactModel from "./models/contact.model.js";
-import contactsRouter from "./routes/contacts.routes.js";
 import {connectDB} from "./config/db.js";
-import session from "express-session";
-import bcrypt from "bcrypt";
-
-
+import csrfToken from "csurf";
+import cookieParser from "cookie-parser";
 
 app.set("view engine","ejs");
 app.use(express.urlencoded({"extended":false}))
 app.use(express.static("public"));
 //app.set("views","./my-views"); if we want to use any other folder for views templates (.ejs files)
 
-app.use(session({
-    secret:"mysecretkey",
-    resave:false,
-    saveUninitialized:false,
-    cookie:{maxAge:20000}
-}));
+app.use(cookieParser());
+const csrfProtection = csrfToken({cookie:true});
+
 
 
 connectDB();
 
-app.use("/",contactsRouter);
-
-app.get("/set-session",(req,res)=>{
-    req.session.username = "Dinesh";
-    res.redirect("/");
+app.get("/login",csrfProtection,(req,res)=>{
+    const csrfToken = req.csrfToken();
+    res.render("login",{csrfToken,error:null});
 });
 
-app.get("/delete-session",(req,res)=>{
-    req.session.destroy();
-    res.redirect("/");
-});
+app.post("/login",csrfProtection,(req,res)=>{
+    res.send("Sucess");
+}); 
 
 //this middleware is a default fallback if no routes matches 
 app.use((req,res)=>{
@@ -45,9 +34,9 @@ app.use((req,res)=>{
 // then this application level error handler gets executed
 
 app.use((err,req,res,next)=>{
-    console.log(err.static);//for developer logging
-    res.status(500).send("Something Broke!");
-    //next();
+    console.log(err.stack);//for developer logging
+    res.status(500).send("Something Broke!",err.msg);
+    next();
 })
 
 

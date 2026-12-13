@@ -19,6 +19,7 @@
           </div>
           <div class="card-body">
             <form action="/login" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <div class="mb-3">
                 <label for="InputEmail1" class="form-label">Email address</label>
                 <input type="email" name="username" class="form-control" id="InputEmail1"

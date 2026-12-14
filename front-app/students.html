@@ -167,7 +167,7 @@
     currentSearch = search
 
     const res = await fetch(
-      `${apiUrl}?search=${encodeURIComponent(search)}&page=${page}&limit=5`,
+      `${apiUrl}?search=${encodeURIComponent(search)}&page=${page}&limit=2`,
       {
         headers : { 'Authorization': `Bearer ${token}`}
       }

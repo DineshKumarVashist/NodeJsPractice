@@ -36,8 +36,27 @@ const multerUpload = multer({
 // Get All Students
 router.get('/', async (req, res) => {
   try {
-    const students = await Student.find();
-    res.json({ students })
+    const search = req.query.search || '';
+    const page = parseInt(req.query.page) || 1;
+    const limit =  parseInt(req.query.limit) || 2;
+    const skip = (page -1) * limit;
+    const query = {
+      $or:[
+        {first_name:{$regex:search, $options:'i'}},
+        {last_name:{$regex:search, $options:'i'}}
+      ]
+    }
+
+    const total = await Student.countDocuments(query);
+
+    const students = await Student.find(query).skip(skip).limit(limit);
+    res.json({ 
+      total,
+      page,
+      limit,
+      totalPage : Math.ceil(total/limit),
+      students
+    })
   } catch (err) {
     res.status(500).json({ message: err.message })
   }

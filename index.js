@@ -7,6 +7,15 @@ import cors  from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
 import auth from "./middleware/auth.js";
+import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
+
+
+const limiter = rateLimit({
+    windowMs:1000*60,
+    max:5,
+    message:"Too many requests from this IP.please try again later"
+})
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,8 +27,15 @@ app.use(express.urlencoded({ extended: false }))
 connectDB();
 
 app.use('/uploads', express.static(path.join(__dirname,'uploads')))
-app.use("/api/user",contactsRouter);
 
+app.use(limiter);
+//helmet add security headers and save api from various threats like XSS (cross site scripting),clickjacking, information discloser,mimi sniffing etc
+//XSS (cross site scripting) = > hacker add some script into out website forms 
+//clickjacking = > hacker includes out website in iframe and do multiple clicks 
+//mime sniffing => hackers guess out api response 
+//information discloser= > hackers gets information of our api (language and framework)
+app.use(helmet())
+app.use("/api/user",contactsRouter);
 app.use(auth);
 app.use("/api/student",studentRouter);
 //this middleware is a default fallback if no routes matches 

@@ -6,6 +6,7 @@ import contactsRouter from "./routes/contacts.routes.js"
 import cors  from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
+import auth from "./middleware/auth.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -17,8 +18,10 @@ app.use(express.urlencoded({ extended: false }))
 connectDB();
 
 app.use('/uploads', express.static(path.join(__dirname,'uploads')))
-app.use("/api/student",studentRouter);
 app.use("/api/user",contactsRouter);
+
+app.use(auth);
+app.use("/api/student",studentRouter);
 //this middleware is a default fallback if no routes matches 
 app.use((req,res)=>{
     res.send("<h1>Error 404: Page Not Found</h1>");

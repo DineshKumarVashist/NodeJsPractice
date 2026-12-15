@@ -166,6 +166,7 @@
     currentPage = page
     currentSearch = search
 
+    try{
     const res = await fetch(
       `${apiUrl}?search=${encodeURIComponent(search)}&page=${page}&limit=2`,
       {
@@ -197,6 +198,10 @@
     });
 
     renderPagination(data.totalPage)
+    }
+    catch(err){
+      console.log(err);
+    }
   }
 
   fetchStudents() // Call fetchStudents() when page load first time

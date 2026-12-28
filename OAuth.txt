@@ -1,0 +1,19 @@
+OAuth means Open authentication
+for authentication we can keep all user information into our own server in our own database which can cause security issues.
+we can use Open authorization and third party providers like google (gmail) , facebook and twitter to provide authorization to our web apis/nodejs website
+the benefit will be we don't need to save all sensitive user information on to out database and save only basic information like user email and name.
+
+In OAuth our server where nodejs application/web api is hosted is called resource server.
+resource server sends the request to authenticate user to another server which is called authorization server.
+this is now authorization server which sends the authorization request to user in the form of a pop-up 
+where google asks for certain permissions and google login request (if not already login in google)
+
+now after successful authentication the authentication server sends user information back to resource server like profile-pic,
+name and email id etc.
+
+for open authorization OAuth we will use one npm package which is passport
+then we need to use another package which will be decided which OAuth providers we are using 
+
+in case of google we will use passport-google-oauth20. 
+
+this would be different for facebook and twitter but passport will be common package in all three providers.

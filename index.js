@@ -1,47 +1,58 @@
 import express from "express";
+import session from "express-session";
+import passport from "passport";
 const app = express();
 import {connectDB} from "./config/db.js";
-import studentRouter from "./routes/student.routes.js"
-import contactsRouter from "./routes/contacts.routes.js"
-import cors  from "cors";
-import path from "path";
-import { fileURLToPath } from "url";
 import auth from "./middleware/auth.js";
-import { rateLimit } from "express-rate-limit";
-import helmet from "helmet";
-
-
-const limiter = rateLimit({
-    windowMs:1000*60,
-    max:5,
-    message:"Too many requests from this IP.please try again later"
-})
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
+import { authCheck } from "./middleware/google_auth.js";
 app.use(express.urlencoded({"extended":false}))
 app.use(express.json());
-app.use(cors());
-app.use(express.urlencoded({ extended: false }))
-
 connectDB();
 
-app.use('/uploads', express.static(path.join(__dirname,'uploads')))
+// Session Setup
+app.use(session({
+  secret: 'mysecret',
+  resave: false,
+  saveUninitialized: true,
+}))
 
-app.use(limiter);
-//helmet add security headers and save api from various threats like XSS (cross site scripting),clickjacking, information discloser,mimi sniffing etc
-//XSS (cross site scripting) = > hacker add some script into out website forms 
-//clickjacking = > hacker includes out website in iframe and do multiple clicks 
-//mime sniffing => hackers guess out api response 
-//information discloser= > hackers gets information of our api (language and framework)
-app.use(helmet())
-app.use("/api/user",contactsRouter);
-app.use(auth);
-app.use("/api/student",studentRouter);
-//this middleware is a default fallback if no routes matches 
-app.use((req,res)=>{
-    res.send("<h1>Error 404: Page Not Found</h1>");
-})
+//for using passport package for OAuth we need to call middleware initialize()
+app.use(passport.initialize())
+//we need to call session() middleware provided by passport package
+app.use(passport.session())
+
+//this is the root url when loaded shows an anchor tag asking user to login using google
+//once user clicks on this he will be redirected to :root/auth/google where google will try to authenticate user
+app.get('/', (req, res) => {
+  res.send('<a href="/auth/google">Login with Google</a>')
+});
+
+//this is the url when activated google OAuth will take place 
+app.get('/auth/google', passport.authenticate(
+    'google', 
+    { scope: ['profile', 'email'] }
+));
+
+//this is the url which is activated after OAuth from google is done either with success or failure
+app.get('/auth/google/callback', passport.authenticate('google', 
+    { 
+      failureRedirect: '/', // if google authentication fails it will redirect to root application
+      successRedirect: '/profile' // if success user will be redirected to /profile route
+    }
+));
+
+ app.get('/profile',authCheck,(req, res) =>{
+    res.send(`<h1>Welcome ${req.user.displayName} </h1>
+              <img src="${req.user.photos[0].value}" />
+              <a href='/logout'>Logout</a>
+      `)  
+  })
+
+  app.get('/logout',(req, res) =>{ 
+    req.logout(()=>{
+      res.redirect('/')
+    })
+  })
 
 //if there is any other dynamic non catched error in code 
 // then this application level error handler gets executed

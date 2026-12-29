@@ -1,80 +1,96 @@
 import express from "express";
+import puppeteer from "puppeteer";
 const app = express();
-import mongoose  from "mongoose";
-import contactModel from "./models/contact.model.js";
-import contactsRouter from "./routes/contacts.routes.js";
 import {connectDB} from "./config/db.js";
-import session from "express-session";
-import bcrypt from "bcrypt";
-import minifyHTML from 'express-minify-html-terser'
-//import compression for compressing json response sent by http request
-import compression from "compression";
-
-
+import ejs from 'ejs'
+import path from 'node:path';
 
 app.set("view engine","ejs");
-app.use(express.urlencoded({"extended":false}))
-app.use(express.static("public"));
-
-//for client side caching of all public files like css js and images we use max age 
-app.use(express.static("public",{maxAge : '30d'})); //30 days
-
 //app.set("views","./my-views"); if we want to use any other folder for views templates (.ejs files)
-
-app.use(session({
-    secret:"mysecretkey",
-    resave:false,
-    saveUninitialized:false,
-    cookie:{maxAge:200000000}
-}));
-
-//use compression function as a middelware which will compress all json responses
-//this package uses two techiques gzip and br(brotli) (for max compression)
-app.use(compression())
-
-//we can set the amount of compression required by setting limit in compression configuration
-app.use(compression({
-    limit : 9, //value is from 1 to 9 (max compression)
-    threshold : 10 * 1024 // if our data is more then this value then only compress it 
-}))
-
-//if we want to filter some routes where we do not want compression we can do so
-app.use(compression({filter : shouldCompress}))
-
-function shouldCompress(req,res){
-    if(req.headers["x-no-compression"])
-        return false;
-    //normal flow where it compress
-    return compression.filter(req,res);
-}
-
 connectDB();
 
-//code minify here is used to minify all html rendered output
-app.use(minifyHTML({
-    override:      true,
-    exception_url: false,
-    htmlMinifier: {
-        removeComments:            true,
-        collapseWhitespace:        true,
-        collapseBooleanAttributes: true,
-        removeAttributeQuotes:     true,
-        removeEmptyAttributes:     true,
-        minifyJS:                  true
+
+app.get('/pdf-sample1',async (req, res) => {
+    try{
+       const browser = await puppeteer.launch();
+       const page = await browser.newPage();
+
+       const htmlContent = `
+         <!DOCTYPE html>
+         <html>
+           <head>
+             <title>PDF Example</title>
+             <style>
+               body{ font-family:arial; }
+               h1{ color:#0066cc; }
+             </style>
+           </head>
+           <body>
+              <h1>PDF File Generation</h1>
+              <p>This is a PDF generated form HTML in Express.JS</p>
+           </body>
+         </html>
+       `;
+
+       await page.setContent(htmlContent)
+       const pdfBuffer = await page.pdf({
+         format: 'A4',
+         margin: { top:'20px', right:'20px', bottom: '20px', left: '20px'}
+       })
+
+       await browser.close();
+
+       res.contentType("application/pdf");
+       res.send(pdfBuffer);
+    }catch(error){
+      console.log(error)
+      res.status(500).send('Error generating PDF');
     }
-}));
-
-app.use("/",contactsRouter);
-
-app.get("/set-session",(req,res)=>{
-    req.session.username = "Dinesh";
-    res.redirect("/");
 });
 
-app.get("/delete-session",(req,res)=>{
-    req.session.destroy();
-    res.redirect("/");
+
+app.get('/invoice',async (req, res) => {
+    try{
+       const browser = await puppeteer.launch();
+       const page = await browser.newPage();
+
+       const invoiceData = {
+        invoiceNumber : '1234',
+        customer: 'Yahu Baba',
+        product: 'ExpressJS course',
+        price: '99'
+       }
+
+        //const htmlContent = await ejs.renderFile(path.resolve('views','invoice.ejs'), invoiceData);
+        const __dirname = import.meta.dirname;
+        const htmlContent = await ejs.renderFile(path.join(__dirname, 'views','invoice.ejs'), invoiceData);
+
+       await page.setContent(htmlContent, { waitUntil: 'domcontentloaded' })
+       const pdfBuffer = await page.pdf({
+         format: 'A4',
+         margin: { top:'60px', right:'20px', bottom: '40px', left: '20px'},
+         printBackground: true,
+         displayHeaderFooter: true,
+         headerTemplate: `<div style="text-align: center; 
+                            font-size: 30px;width:100%;
+                            border-bottom: 1px solid #000;paddin-bottom:10px;">
+                            My Company
+                            </div>`,
+         footerTemplate: `<div style="text-align: center; font-size: 10px;width:100%;">
+                            Page <span class="pageNumber"></span> of <span class="totalPages"></span>
+                          </div>`
+       })
+
+       await browser.close();
+
+       res.contentType("application/pdf");
+       res.send(pdfBuffer);
+    }catch(error){
+      console.log(error)
+      res.status(500).send('Error generating PDF');
+    }
 });
+
 
 //this middleware is a default fallback if no routes matches 
 app.use((req,res)=>{

@@ -3,7 +3,10 @@ import mongoose from "mongoose";
 import { body, validationResult } from "express-validator";
 import User from "../models/user.model.js";
 import bcrypt from "bcrypt";
+//import NodeCache from node-cache for server side caching
+import NodeCache from "node-cache";
 
+const cache =  new NodeCache();
 
 export const validationRegistration = [
     body('first_name').notEmpty().withMessage("User Name is Required")
@@ -12,7 +15,7 @@ export const validationRegistration = [
 ];
 
 export const getContacts = async (req, res) => {
-    const { page = 1, limit = 1 } = req.query;
+    const { page = 1, limit = 5 } = req.query;
     const option = {
         page: parseInt(page),
         limit: parseInt(limit)
@@ -36,13 +39,18 @@ export const getContacts = async (req, res) => {
 }
 
 export const getContact = async (req, res) => {
+    //here we are checking if the data is available in server cache or not
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
         res.render('404', { message: "Invalid Id" })
     }
     try {
-        const contact = await contactModel.findById(req.params.id);
-        if (!contact) return res.render('404', { message: "Contact not found." })
-        const session = req.session.username;
+        const contact = cache.get(req.params.id);
+        if(!contact){
+            contact = await contactModel.findById(req.params.id).lean();
+            if (!contact) return res.render('404', { message: "Contact not found." })
+        }
+        const session = req.session.username;   
+        cache.set(req.params.id,contact, 60 * 60);         
         res.render('show-contact', { contact, session })
     }
     catch {

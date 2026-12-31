@@ -1,9 +1,16 @@
-import mongoose from "mongoose"
-import dotenv from 'dotenv'
-dotenv.config()
+import { Sequelize  } from "sequelize";
 
-// Database Connection
-export const connectDB = () => {
-  mongoose.connect(process.env.MONGO_URL)
-.then(() => console.log("Database Connected."))
-}
+const sequelize = new Sequelize('test' ,'root' , '',{
+    host : 'localhost',
+    dialect : 'mysql'
+})
+
+sequelize.authenticate()
+.then(()=>{
+    console.log('my sql connected');
+})
+.catch((err)=>{
+    console.log('error connecting mysql = ' + err)
+})
+
+export default sequelize;

@@ -1,54 +1,97 @@
 import express from "express";
 const app = express();
-import ejs from 'ejs'
-import path from 'node:path';
-import multer from 'multer';
-import XLSX from 'xlsx';
-
-app.set("view engine","ejs");
-//app.set("views","./my-views"); if we want to use any other folder for views templates (.ejs files)
+import mysql from 'mysql2';
 
 
-//const multerUpload = new multer({dest: 'uploads/'});
-const multerUpload = multer({ dest: 'uploads/' });
+app.use(express.urlencoded({extended : false}))
+//this is used to send form data to api
+app.use(express.json())
+const db = mysql.createConnection({
+    host : "localhost",
+    user : "root",
+    password : "",
+    database : "test"
+})
 
-app.get('/',async (req, res) => {
-  res.render('uploadExcel')
-});
+db.connect(err=>{
+  if(err){
+    console.log(err);
+    return;
+  }
+  console.log('databse connected')
+})
 
-app.post('/upload-excel',multerUpload.single('excelFile'),async (req, res) => {
-   const __dirname = import.meta.dirname;
-  const filePath = path.join(__dirname,"uploads",req.file.filename);
-  const workBook = XLSX.readFile(filePath);
-  const workSheet = workBook.Sheets[workBook.SheetNames[0]];
-  const jsonData = XLSX.utils.sheet_to_json(workSheet);
-  //const htmlData = XLSX.utils.sheet_to_html(workSheet);
-  console.log(jsonData)
+app.get('/students',(req,res)=>{
+  db.query("select * from student",(err,rows)=>{
+    if(err){
+      return res.status(500).send({message : 'error getting student records'})
+    }
+    res.json({data: rows});
+  })
+})
 
-  res.send({data:jsonData});
-  //res.send(htmlData);
-  //res.type('html').send(htmlData);
-});
 
-// Export Excel File
-app.get('/export-excel', (req, res) => {
-  const data = [
-    { Name: "John", Age: 30, City: "New York" },
-    { Name: "Jane", Age: 25, City: "London" },
-    { Name: "Bob", Age: 40, City: "Paris" }
-  ]
+app.post('/students',(req,res)=>{
+  const {first_name , last_name } = req.body;
+  const insertQuery = `insert into student(first_name,last_name) values (?,?)`;
 
-  const worksheet= XLSX.utils.json_to_sheet(data);
-  
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
-  
-  const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+  db.query(insertQuery, [first_name,last_name],(err,result)=>{
+    if(err)
+    {
+      console.log(err);
+      return res.status(500).send({message : 'error inserting record'})
+    }
+    res.send({
+      message : 'student record created with id ' + result.insertId
+    })
+  })
+})
 
-  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  res.setHeader('Content-Disposition', 'attachment; filename=data.xlsx');
-  res.send(excelBuffer)
-  
+//read single data
+app.get('/students/:id',(req,res)=>{
+  const singleStudent = 'select * from student where id = ?';
+  const  studentId = req.params.id;
+  db.query(singleStudent,[studentId],(err,result)=>{
+    if(err){
+      return res.status(500).send({message : 'error getting student record'})
+    }
+    if(result.length ===0)
+      return res.status(404).send({message : 'contact not found'})
+    res.json({data: result[0],raq:result});
+  })
+})
+
+//update single data
+app.put('/students/:id',(req,res)=>{
+  const {first_name , last_name} = req.body;
+  const singleStudent = 'update student set first_name = ?,last_name = ? where id = ?';
+  const  studentId = req.params.id;
+  db.query(singleStudent,[first_name,last_name,studentId],(err,result)=>{
+    if(err){
+      return res.status(500).send({message : 'error updating student record'})
+    }
+    if(result.affectedRows ===0)
+      return res.status(404).send({message : 'contact not found'})
+    res.json({
+      message : 'contact updated',
+      data: result
+    });
+  })
+})
+
+
+//delete single data
+app.delete('/students/:id',(req,res)=>{
+  const singleStudent = 'delete from student where id = ?';
+  const  studentId = req.params.id;
+  db.query(singleStudent,[studentId],(err,result)=>{
+    if(err){
+      return res.status(500).send({message : 'error deleting student record'})
+    }
+    if(result.length ===0)
+      return res.status(404).send({message : 'contact not found'})
+    res.json({data: result});
+  })
 })
 
 

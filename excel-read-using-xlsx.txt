@@ -1,8 +1,0 @@
-Question: how to read excel file in node js?
-
-we can use following node packages to convert read excel in node js
-1. multer - this will be used to upload excel file which we want to read using xlsx npm package 
-2. xlsx - this is the main package which is used to read data from excel
-3. path - for path creation and all
-
-Note: - there is another library package which can be used to read excel file which is exceljs

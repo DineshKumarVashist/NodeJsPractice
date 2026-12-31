@@ -1,0 +1,31 @@
+Question: what is socket.io library used for?
+
+socket.io is used to create real time app like chat, stock market app, games etc where real time data is 
+required.
+In conventional way if we want to provide communication betwwen Client A and Client B we will first send a message to Node Js server
+then Client B will send a message to server to check if there is any message for me and then recieves it. but the problem with this is that
+the server would be overloaded by thousands of messages.
+
+server.io works in a different way and uses ws protocol where 
+1. Client A sends a socket request to server and a socket connection is established.
+2. Clinet B sends a message.
+3. Web Server (Node js) check what other sockets are currently in active state and sends Client A message to all.
+
+
+Creating server Steps
+
+1. Import express.
+import express from 'express';
+
+2. Import createServer() method from node:http;
+ import { createServer } from 'node:http';
+
+3. import Server from socket.io
+import { Server } from 'socket.io';
+
+4. now the code would be
+
+const app = express();
+const server  = createServer(app);
+const io = new Server(server);
+
